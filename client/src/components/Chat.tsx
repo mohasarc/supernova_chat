@@ -1,6 +1,6 @@
 import { Avatar, IconButton } from '@mui/material'
 import { SearchOutlined, AttachFile, MoreVert, InsertEmoticon, Mic } from '@mui/icons-material'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import './Chat.css'
 import axios from '../axios';
 import { User, Message, Conversation } from '../App';
@@ -12,21 +12,38 @@ function Chat() {
     const [convId, setConvId] = useState<string>(StateManager.getInstance().getState(Actions.selectedConv) || '')
     const [messages, setMessages] = useState<Message[]>((StateManager.getInstance().getState(Actions.messages) || {})[convId] || []);
     const [user, setUser] = useState<User>(StateManager.getInstance().getState(Actions.authUser) || {});
-    const [curConv, setCurConv] = useState<Conversation>((StateManager.getInstance().getState(Actions.allConvs) || []).find((c: Conversation) => c._id === convId) || []);
+    const [curConv, setCurConv] = useState<Conversation>((StateManager.getInstance().getState(Actions.allConvs) || []).find((c: Conversation) => c._id === convId) || {});
     
-    StateManager.getInstance().subscribe(Actions.authUser, () => {
-        setUser(StateManager.getInstance().getState(Actions.authUser));
-    });
+    useEffect(() => {
+        const unsubUser = StateManager.getInstance().subscribe(Actions.authUser, () => {
+            setUser(StateManager.getInstance().getState(Actions.authUser));
+        });
 
-    StateManager.getInstance().subscribe(Actions.messages, () => {
-        setMessages((StateManager.getInstance().getState(Actions.messages) || {})[convId] || messages);
-    });
+        const unsubMessages = StateManager.getInstance().subscribe(Actions.messages, () => {
+            const currentConvId = StateManager.getInstance().getState(Actions.selectedConv);
+            const allMessages = StateManager.getInstance().getState(Actions.messages) || {};
+            setMessages(allMessages[currentConvId] || []);
+        });
 
-    StateManager.getInstance().subscribe(Actions.selectedConv, () => {
-        const selectedConvId = StateManager.getInstance().getState(Actions.selectedConv);
-        setCurConv((StateManager.getInstance().getState(Actions.allConvs)||[]).find((c: Conversation) => c._id === selectedConvId) || curConv)
-        setConvId(selectedConvId);
-    });
+        const unsubSelectedConv = StateManager.getInstance().subscribe(Actions.selectedConv, () => {
+             const selectedConvId = StateManager.getInstance().getState(Actions.selectedConv);
+             const allConvs = StateManager.getInstance().getState(Actions.allConvs) || [];
+             setCurConv(allConvs.find((c: Conversation) => c._id === selectedConvId) || curConv);
+             setConvId(selectedConvId);
+             
+             const allMessages = StateManager.getInstance().getState(Actions.messages) || {};
+             setMessages(allMessages[selectedConvId] || []);
+        });
+
+        return () => {
+            unsubUser();
+            unsubMessages();
+            unsubSelectedConv();
+        }
+    }, [convId]); // Re-subscribing on convId change is weird but the listener logic depends on dynamic state? 
+    // Actually, closures in handlers might be stale.
+    // Better to read strict from StateManager inside handlers (which I did).
+    // So [] dependency is probably safer if handlers don't use React state.
 
     const sendMessage = async (e: any) => {
         e.preventDefault();
@@ -40,6 +57,9 @@ function Chat() {
         });
 
         setInput('');
+        // Optimistic update? Or wait for poll?
+        // App.tsx poll will catch it in 2s.
+        // We can force a fetch if we want.
     }
 
     return (

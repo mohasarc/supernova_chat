@@ -3,10 +3,9 @@ import React from 'react';
 import './App.css';
 import Chat from './components/Chat';
 import Sidebar from './components/sidebar/Sidebar';
-import GoogleAuth from "./components/GoogleAuth";
+import Login from "./components/Login";
 import { StateManager } from './utils/StateManager';
 import { Actions } from './utils/consts';
-import Pusher from 'pusher-js';
 import axios from './axios';
 
 export interface Message {
@@ -27,7 +26,7 @@ export interface User {
 export interface Conversation {
     _id: string,
     convTitle: string,
-    participants_id: string[],
+    participants_ids: string[],
     lastMessage: string,
     convAvatar: string,
 }
@@ -37,94 +36,85 @@ function App() {
     const [convId, setConvId] = useState<string>(StateManager.getInstance().getState(Actions.selectedConv) || '')
     const [user, setUser] = useState<User>(StateManager.getInstance().getState(Actions.authUser) || {});
 
-    StateManager.getInstance().subscribe(Actions.loggedIn, () => {
-        setLoggedIn(StateManager.getInstance().getState(Actions.loggedIn));
-    });
-    
-    StateManager.getInstance().subscribe(Actions.selectedConv, () => {
-        setConvId(StateManager.getInstance().getState(Actions.selectedConv));
-    });
-
-    StateManager.getInstance().subscribe(Actions.authUser, () => {
-        console.log('\n\n\nSetting auth user: ', StateManager.getInstance().getState(Actions.authUser));
-        setUser(StateManager.getInstance().getState(Actions.authUser));
-    });
-    
-    const fetchConversations = () => {
-        const authUser = StateManager.getInstance().getState(Actions.authUser);
-        if (authUser?._id !== undefined) {
-            console.log('retrieving convs!');
-            axios.get('/api/v1/conversations/sync', { params: { user_id: authUser._id } })
-                .then(res =>{
-                    console.log('retrieved all convs:', res.data);
-                    StateManager.getInstance().setState(Actions.allConvs, [...res.data]);
-                })
-                .catch((err) => {
-                    console.warn('failed to retrieve convs: ', err);
-                });
-        } else {
-            console.warn('USER IS UNDEFINED, Failed to retrieve convs')
-        }
-    }
-    
-    const fetchMessages = () => {
-        console.log('fetching messages');
-        const conv_id = StateManager.getInstance().getState(Actions.selectedConv);
-        if (conv_id !== undefined) {
-            axios.get('/api/v1/messages/sync', { params: { conv_id } })
-                .then(res => {
-                    const oldMessages = StateManager.getInstance().getState(Actions.messages);
-                    StateManager.getInstance().setState(Actions.messages, { ...oldMessages, [conv_id]: [...res.data]});
-                });
-        }
-    }
-    
-    StateManager.getInstance().subscribe(Actions.selectedConv, () => {
-        fetchMessages();
-    });
-
     useEffect(() => {
-        const pusher = new Pusher('c46e65cf878ec00f5f7a', {
-            cluster: 'eu'
+        const unsubLogin = StateManager.getInstance().subscribe(Actions.loggedIn, () => {
+            setLoggedIn(StateManager.getInstance().getState(Actions.loggedIn));
+        });
+        
+        const unsubConv = StateManager.getInstance().subscribe(Actions.selectedConv, () => {
+            const newConvId = StateManager.getInstance().getState(Actions.selectedConv);
+            setConvId(newConvId);
+            fetchMessages(newConvId);
         });
 
-        const channel = pusher.subscribe('messages');
-        channel.bind('inserted', function (data: Message) {
-            fetchMessages();
+        const unsubUser = StateManager.getInstance().subscribe(Actions.authUser, () => {
+            console.log('\n\n\nSetting auth user: ', StateManager.getInstance().getState(Actions.authUser));
+            setUser(StateManager.getInstance().getState(Actions.authUser));
         });
 
         return () => {
-            channel.unbind_all();
-            channel.unsubscribe();
+            unsubLogin();
+            unsubConv();
+            unsubUser();
         }
     }, []);
- 
+    
+    // Helper to fetch data safely (without relying on closures for state)
+    const fetchConversations = (currentUserId: string) => {
+        if (!currentUserId) return;
+        
+        console.log('polling convs for:', currentUserId);
+        axios.get('/api/v1/conversations/sync', { params: { user_id: currentUserId } })
+            .then(res =>{
+                 // Only update if changed? For now just update.
+                 // Ideally deep compare, but StateManager notifies always.
+                StateManager.getInstance().setState(Actions.allConvs, [...res.data]);
+            })
+            .catch((err) => {
+                console.warn('failed to retrieve convs: ', err);
+            });
+    }
+    
+    const fetchMessages = (currentConvId: string) => {
+        if (!currentConvId) return;
+
+        console.log('polling messages for:', currentConvId);
+        axios.get('/api/v1/messages/sync', { params: { conv_id: currentConvId } })
+            .then(res => {
+                const oldMessages = StateManager.getInstance().getState(Actions.messages) || {};
+                // Only update if changed logic could go here
+                StateManager.getInstance().setState(Actions.messages, { ...oldMessages, [currentConvId]: [...res.data]});
+            })
+            .catch(err => console.error(err));
+    }
+    
+    // Polling Effect
+    useEffect(() => {
+        const interval = setInterval(() => {
+            const currentUser = StateManager.getInstance().getState(Actions.authUser);
+            const currentConvId = StateManager.getInstance().getState(Actions.selectedConv);
+
+            if (currentUser && currentUser._id) {
+                fetchConversations(currentUser._id);
+            }
+            if (currentConvId) {
+                fetchMessages(currentConvId);
+            }
+        }, 2000); // Poll every 2 seconds
+
+        return () => clearInterval(interval);
+    }, []);
+
+    // Initial fetch when User/Conv changes
     useEffect(() => {
         console.log('the user id: ', user._id);
-        fetchConversations();
+        if (user._id) fetchConversations(user._id);
     }, [user]);
-    
-    useEffect(() => {
-        const pusher = new Pusher('c46e65cf878ec00f5f7a', {
-            cluster: 'eu'
-        });
-
-        const channel = pusher.subscribe('conversations');
-        channel.bind('inserted|updated', function () {
-            console.log('pusher notified me about conv change!');
-            fetchConversations();
-        });
-
-        return () => {
-            channel.unbind_all();
-            channel.unsubscribe();
-        }
-    }, []);
 
     return (
         <div className='app'>
             <div className='app__body'>
-                {!loggedIn && <GoogleAuth />}
+                {!loggedIn && <Login />}
                 {loggedIn && <Sidebar/>}
                 {convId !== '' && <Chat/>}
             </div>

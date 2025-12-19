@@ -1,0 +1,106 @@
+[
+  {
+    "_id": "msg-1",
+    "message": "Hey Bob, have you checked the new designs?",
+    "sender_id": "user-alice",
+    "sender_name": "Alice",
+    "timestamp": "Mon Dec 16 2024 09:00:00 GMT+0300",
+    "conv_id": "conv-1"
+  },
+  {
+    "_id": "msg-2",
+    "message": "Yes, they look great! I'm implementing the sidebar now.",
+    "sender_id": "user-bob",
+    "sender_name": "Bob",
+    "timestamp": "Mon Dec 16 2024 09:05:00 GMT+0300",
+    "conv_id": "conv-1"
+  },
+  {
+    "_id": "msg-3",
+    "message": "Awesome. Let me know if you need help with the API.",
+    "sender_id": "user-alice",
+    "sender_name": "Alice",
+    "timestamp": "Mon Dec 16 2024 09:10:00 GMT+0300",
+    "conv_id": "conv-1"
+  },
+  {
+    "_id": "msg-4",
+    "message": "Will do. I'll push the changes tonight.",
+    "sender_id": "user-bob",
+    "sender_name": "Bob",
+    "timestamp": "Mon Dec 16 2024 09:15:00 GMT+0300",
+    "conv_id": "conv-1"
+  },
+  {
+    "_id": "msg-5",
+    "message": "Are we still on for hiking this Saturday?",
+    "sender_id": "user-charlie",
+    "sender_name": "Charlie",
+    "timestamp": "Mon Dec 16 2024 10:00:00 GMT+0300",
+    "conv_id": "conv-2"
+  },
+  {
+    "_id": "msg-6",
+    "message": "Definitley! Weather forecast looks good.",
+    "sender_id": "user-alice",
+    "sender_name": "Alice",
+    "timestamp": "Mon Dec 16 2024 10:02:00 GMT+0300",
+    "conv_id": "conv-2"
+  },
+  {
+    "_id": "msg-7",
+    "message": "Sounds like a plan!",
+    "sender_id": "user-charlie",
+    "sender_name": "Charlie",
+    "timestamp": "Mon Dec 16 2024 10:05:00 GMT+0300",
+    "conv_id": "conv-2"
+  },
+  {
+    "_id": "msg-8",
+    "message": "Where are we going for lunch?",
+    "sender_id": "user-david",
+    "sender_name": "David",
+    "timestamp": "Mon Dec 16 2024 12:00:00 GMT+0300",
+    "conv_id": "conv-3"
+  },
+  {
+    "_id": "msg-9",
+    "message": "How about that new Italian place?",
+    "sender_id": "user-alice",
+    "sender_name": "Alice",
+    "timestamp": "Mon Dec 16 2024 12:01:00 GMT+0300",
+    "conv_id": "conv-3"
+  },
+  {
+    "_id": "msg-10",
+    "message": "Pizza it is.",
+    "sender_id": "user-bob",
+    "sender_name": "Bob",
+    "timestamp": "Mon Dec 16 2024 12:02:00 GMT+0300",
+    "conv_id": "conv-3"
+  },
+  {
+    "message": "Hey Bob, are you ready for the demo?",
+    "sender_id": "user-alice",
+    "sender_name": "Alice",
+    "conv_id": "conv-1",
+    "timestamp": "Tue Dec 16 2025 14:54:51 GMT+0300 (GMT+03:00)",
+    "_id": "e9748d45-3284-4606-9e57-91887e1d8629"
+  },
+  {
+    "message": "Yeep, I was born ready",
+    "sender_id": "user-bob",
+    "sender_name": "Bob",
+    "conv_id": "conv-1",
+    "timestamp": "Tue Dec 16 2025 14:55:05 GMT+0300 (GMT+03:00)",
+    "_id": "07ba9406-3ee5-4420-a740-b8af83daa70b"
+  },
+  {
+    "message": "awesome let's go then",
+    "sender_id": "user-alice",
+    "sender_name": "Alice",
+    "conv_id": "conv-1",
+    "timestamp": "Tue Dec 16 2025 14:55:14 GMT+0300 (GMT+03:00)",
+    "_id": "5576c92d-0397-4067-9ceb-852f2fe11c9f"
+  }
+]

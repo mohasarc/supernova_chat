@@ -11,11 +11,17 @@ export class StateManager {
      * @param id The id of the portion of state to subscribe to
      * @param cb A callback that will be called when the state of [id] has changed
      */
-    subscribe(id: string, cb: Function): void {
+    subscribe(id: string, cb: Function): () => void {
         if (!this.state[id])
             this.state[id] = { val: undefined, cbs: [] }
 
         this.state[id].cbs = [...this.state[id].cbs, cb];
+
+        return () => {
+            if (this.state[id]) {
+                this.state[id].cbs = this.state[id].cbs.filter(c => c !== cb);
+            }
+        };
     }
 
     /**

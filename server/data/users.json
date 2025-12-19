@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "user-alice",
+    "name": "Alice",
+    "email": "alice@demo.com",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Alice"
+  },
+  {
+    "_id": "user-bob",
+    "name": "Bob",
+    "email": "bob@demo.com",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Bob"
+  },
+  {
+    "_id": "user-charlie",
+    "name": "Charlie",
+    "email": "charlie@demo.com",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Charlie"
+  },
+  {
+    "_id": "user-david",
+    "name": "David",
+    "email": "david@demo.com",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=David"
+  }
+]

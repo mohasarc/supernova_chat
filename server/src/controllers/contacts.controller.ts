@@ -1,10 +1,12 @@
 import { Request, Response } from 'express';
-import User from '../models/user.model';
+import { Database } from '../db/Database';
+
+const db = Database.getInstance();
 
 export const getContacts = async (req: Request, res: Response) => {
-    const contactSearch: string = req.query.contact_name as string;
+    const contactSearch = req.query.contact_name as string;
     
-    let contacts = await User.find({name: new RegExp(contactSearch, 'i')});
+    let contacts = db.searchUsers(contactSearch);
     console.log('getting contacts, found data: ', contacts)
 
     res.json({ contacts });

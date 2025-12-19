@@ -1,0 +1,34 @@
+[
+  {
+    "_id": "conv-1",
+    "convTitle": "Project Supernova",
+    "participants_ids": [
+      "user-alice",
+      "user-bob"
+    ],
+    "lastMessage": "awesome let's go then",
+    "convAvatar": "https://api.dicebear.com/7.x/identicon/svg?seed=Supernova"
+  },
+  {
+    "_id": "conv-2",
+    "convTitle": "Weekend Trip",
+    "participants_ids": [
+      "user-alice",
+      "user-charlie"
+    ],
+    "lastMessage": "Sounds like a plan!",
+    "convAvatar": "https://api.dicebear.com/7.x/identicon/svg?seed=Trip"
+  },
+  {
+    "_id": "conv-3",
+    "convTitle": "Team Lunch",
+    "participants_ids": [
+      "user-alice",
+      "user-bob",
+      "user-charlie",
+      "user-david"
+    ],
+    "lastMessage": "Pizza it is.",
+    "convAvatar": "https://api.dicebear.com/7.x/identicon/svg?seed=Lunch"
+  }
+]

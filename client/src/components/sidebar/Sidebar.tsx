@@ -8,7 +8,6 @@ import PopupDialog from './PopupDialog'
 import SearchContact from './SearchContact'
 import { StateManager } from '../../utils/StateManager'
 import { Actions } from '../../utils/consts'
-import Pusher from 'pusher-js';
 import axios from '../../axios';
 import { Conversation } from '../../App';
 import { AvatarGenerator } from 'random-avatar-generator';
@@ -22,20 +21,28 @@ function Sidebar() {
     const [convTitle, setConvTitle] = useState<string>('new Conversation');
     const [allConvs, setAllConvs] = useState<Conversation[]>(StateManager.getInstance().getState(Actions.allConvs) || []);
 
-    StateManager.getInstance().subscribe(Actions.authUser, () => {
-        setUser(StateManager.getInstance().getState(Actions.authUser));
-    });
-    
-    StateManager.getInstance().subscribe(Actions.selectedContacts, () => {
-        const selectedContacts = StateManager.getInstance().getState(Actions.selectedContacts);
-        setCanCreateConv(selectedContacts.length > 0);
-        setNeedTitle(selectedContacts.length > 0);
-    });
+    useEffect(() => {
+        const unsubAuth = StateManager.getInstance().subscribe(Actions.authUser, () => {
+            setUser(StateManager.getInstance().getState(Actions.authUser));
+        });
+        
+        const unsubSelectedContacts = StateManager.getInstance().subscribe(Actions.selectedContacts, () => {
+            const selectedContacts = StateManager.getInstance().getState(Actions.selectedContacts);
+            setCanCreateConv(selectedContacts.length > 0);
+            setNeedTitle(selectedContacts.length > 0);
+        });
 
-    StateManager.getInstance().subscribe(Actions.allConvs, () => {
-        console.log('SIDEBAR: all conversations array updated!!');
-        setAllConvs(StateManager.getInstance().getState(Actions.allConvs));
-    });
+        const unsubAllConvs = StateManager.getInstance().subscribe(Actions.allConvs, () => {
+            console.log('SIDEBAR: all conversations array updated!!');
+            setAllConvs(StateManager.getInstance().getState(Actions.allConvs));
+        });
+
+        return () => {
+             unsubAuth();
+             unsubSelectedContacts();
+             unsubAllConvs();
+        }
+    }, []);
     
     const handleSelectingRoom = (roomId: string) => {
         StateManager.getInstance().setState(Actions.selectedConv, roomId);
@@ -52,31 +59,18 @@ function Sidebar() {
             // convAvatar = selectedContacts[0].avatar;
         }
 
-        await axios.post('/api/v1/conversations/new', {
+        const res = await axios.post('/api/v1/conversations/new', {
             convTitle: theConvTitle,
             convAvatar,
             participants_ids: [...selectedContacts.map((c: User) => c._id), user._id]
         });
 
+        // Direct update
+        const currentConvs = StateManager.getInstance().getState(Actions.allConvs) || [];
+        StateManager.getInstance().setState(Actions.allConvs, [...currentConvs, res.data]);
+
         setOpenDialog(false);
     }
-    
-    // useEffect(() => {
-        // const pusher = new Pusher('c46e65cf878ec00f5f7a', {
-        //     cluster: 'eu'
-        // });
-
-        // const channel = pusher.subscribe('conversations');
-        // channel.bind('inserted', function (data: Conversation) {
-        //     console.log('something inserted!');
-        //     setAllConvs([...allConvs, data]);
-        // });
-
-        // return () => {
-        //     channel.unbind_all();
-        //     channel.unsubscribe();
-        // }
-    // }, [allConvs]);
 
     return (
         <div className='sidebar'>

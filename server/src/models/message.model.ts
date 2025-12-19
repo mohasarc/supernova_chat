@@ -1,33 +1,8 @@
-import mongoose from 'mongoose';
-
-interface MessageDocument extends mongoose.Document {
+export interface Message {
+    _id: string;
     message: string;
-    name: string;
+    sender_id: string;
+    sender_name: string;
     timestamp: string;
-    received: boolean;
+    conv_id: string;
 }
-
-const messageSchema = new mongoose.Schema({
-    message: {
-        type: String,
-        required: true,
-    },
-    sender_id: {
-        type: String,
-        required: true,
-    },
-    sender_name: {
-        type: String,
-        required: true,
-    },
-    timestamp: {
-        type: String,
-        required: true,
-    },
-    conv_id: {
-        type: String,
-        required: true,
-    }
-});
-
-export default mongoose.model<MessageDocument>('messagecontents', messageSchema);

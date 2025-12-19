@@ -1,31 +1,26 @@
 import { Request, Response } from 'express';
-import { OAuth2Client } from 'google-auth-library';
-import User from '../models/user.model';
+import { Database } from '../db/Database';
 
-const googleClient = new OAuth2Client({
-    clientId: `${process.env.GOOGLE_CLIENT_ID}`,
-});
+const db = Database.getInstance();
 
 export const authenticateUser = async (req: Request, res: Response) => {
-    const { token } = req.body;
+    const { name } = req.body;
 
-    const ticket = await googleClient.verifyIdToken({
-        idToken: token,
-        audience: `${process.env.GOOGLE_CLIENT_ID}`,
-    });
-
-    const payload = ticket.getPayload();
-
-    let user = await User.findOne({ email: payload?.email });
-    if (!user) {
-        user = await new User({
-            email: payload?.email,
-            avatar: payload?.picture,
-            name: payload?.name,
-        });
-
-        await user.save();
+    if (!name) {
+         res.status(400).json({ error: 'Name is required' });
+         return;
     }
 
-    res.json({ user, token });
+    let user = db.findUserByName(name);
+    
+    if (!user) {
+        user = db.createUser({
+            name: name,
+            email: `${name}@local.com`, // Dummy email
+            avatar: `https://avatars.dicebear.com/api/initials/${name}.svg` // Generate avatar
+        });
+    }
+
+    // Return a dummy token since we aren't using real auth
+    res.json({ user, token: 'local-token-' + user._id });
 };
